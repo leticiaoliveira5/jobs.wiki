@@ -15,7 +15,7 @@ If you're going with Semaphore website, add **`CC_TEST_REPORTER_ID`** to the bui
 
 If you're editing your semaphore.yml file,
 
-```
+```yml
 blocks:
   - name: Test
     task:
@@ -33,9 +33,38 @@ blocks:
 
 On your test build on semaphore or on your semaphore.yml local file, add these lines after `bundle install` and `bundle exec rspec`:
 
-```
+```yml
 - chmod +x ./cc-test-reporter
 - ./cc-test-reporter format-coverage coverage/.resultset.json --input-type simplecov
 - ./cc-test-reporter upload-coverage
 ```
 
+semaphore.yml Example file:
+
+```yml
+version: v1.0
+name: Ruby
+agent:
+  machine:
+    type: e1-standard-2
+    os_image: ubuntu2004
+blocks:
+  - name: RSpec
+    task:
+      env_vars:
+        - name: CC_TEST_REPORTER_ID
+          value: KEYKEYKEYKEYKEYKEYKEYKEYKEYKEYKEYKEYKEYKEYKEYKEYKEYKEYKEYKEY
+      jobs:
+        - name: rspec
+          commands:
+            - checkout
+            - sem-version ruby 3.0.0
+            - bundle config set --local deployment 'true'
+            - bundle config set --local path 'vendor/bundle'
+            - bundle install
+            - yarn install
+            - bundle exec rspec --format documentation
+            - chmod +x ./cc-test-reporter
+            - ./cc-test-reporter format-coverage coverage/.resultset.json --input-type 'simplecov'
+            - ./cc-test-reporter upload-coverage
+```
